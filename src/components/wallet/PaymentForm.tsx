@@ -16,6 +16,21 @@ type Props = {
 };
 type Result = { status: string; reference: string; failureReason?: string; nextAction?: { type: string; message?: string } };
 
+type PaystackPopup = { resumeTransaction: (code: string, cb: { onSuccess?: () => void; onCancel?: () => void; onError?: (e: { message?: string }) => void }) => void };
+declare global { interface Window { PaystackPop?: new () => PaystackPopup } }
+
+/** Loads Paystack's checkout popup script once. */
+function loadPaystack(): Promise<boolean> {
+  if (window.PaystackPop) return Promise.resolve(true);
+  return new Promise((res) => {
+    const s = document.createElement("script");
+    s.src = "https://js.paystack.co/v2/inline.js";
+    s.onload = () => res(!!window.PaystackPop);
+    s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+}
+
 const NETWORKS = ["MTN", "Telecel", "AirtelTigo"];
 const fmt = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -58,7 +73,31 @@ export function PaymentForm({ direction, currency, symbol, country, min, max, ba
       const j = await r.json();
       if (!j.ok) setError(j.error.message);
       else if (j.data.nextAction?.type === "redirect") {
-        window.location.href = j.data.nextAction.url; // Paystack hosted checkout
+        const { url, accessCode } = j.data.nextAction as { url: string; accessCode?: string };
+        // Paystack checkout opens as a popup on this page; only if the script cannot load do we fall back to the hosted page
+        if (!accessCode || !(await loadPaystack())) {
+          window.location.href = url;
+          return;
+        }
+        const ref = j.data.reference as string;
+        new window.PaystackPop!().resumeTransaction(accessCode, {
+          onSuccess: async () => {
+            setBusy(true);
+            const v = await fetch(`/api/payments/verify?reference=${encodeURIComponent(ref)}`).then((x) => x.json()).catch(() => null);
+            setResult(v?.ok ? v.data : { status: "processing", reference: ref });
+            key.current = crypto.randomUUID();
+            setAmount("");
+            router.refresh();
+            setBusy(false);
+          },
+          onCancel: () => {
+            key.current = crypto.randomUUID();
+            setError("Payment window closed. No money was taken. You can try again.");
+            setBusy(false);
+            router.refresh();
+          },
+          onError: (e) => { setError(e?.message ?? "Checkout could not open. Please try again."); setBusy(false); },
+        });
         return;
       } else {
         setResult(j.data);

@@ -18,7 +18,7 @@ export type PaymentStatus = "pending" | "processing" | "succeeded" | "failed" | 
 export type NextAction =
   | { type: "none" }
   | { type: "approve_on_phone"; message: string }
-  | { type: "redirect"; url: string }
+  | { type: "redirect"; url: string; accessCode?: string }
   | { type: "otp"; message: string };
 
 export type ProviderResult = {

@@ -55,7 +55,7 @@ export const paystackProvider: PaymentProvider = {
 
   async initiateDeposit(input): Promise<ProviderResult> {
     if (!input.email) throw new PaymentError("UNSUPPORTED", "An email address is needed for checkout.");
-    const data = await call<{ authorization_url: string; reference: string }>("/transaction/initialize", {
+    const data = await call<{ authorization_url: string; access_code: string; reference: string }>("/transaction/initialize", {
       method: "POST",
       body: JSON.stringify({
         email: input.email,
@@ -69,7 +69,7 @@ export const paystackProvider: PaymentProvider = {
     return {
       status: "processing",
       providerRef: data.reference,
-      nextAction: { type: "redirect", url: data.authorization_url },
+      nextAction: { type: "redirect", url: data.authorization_url, accessCode: data.access_code },
     };
   },
 
