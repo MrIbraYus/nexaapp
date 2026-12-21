@@ -14,7 +14,7 @@ export function FloatingButtons() {
     <>
       <SupportChat />
       <button className="fab" aria-label={`Open bet slip, ${selections} selections`} onClick={() => setOpen(true)}>
-        <Ticket size={26} strokeWidth={1.8} />
+        <Ticket size={32} strokeWidth={2} className="fab-ico" aria-hidden />
         <span className="count">{selections}</span>
       </button>
     </>
