@@ -83,16 +83,6 @@ take a break in days).
 4. Bets settle -> payout to wallet -> Withdraw (MoMo or bank).
 
 ## 5. Defects seen in the reference (do not reproduce)
-- Invented fixtures (negative IDs, made-up teams) mixed with real ones.
-- Static, looping "winners" ticker with fixed timestamps (looks fabricated).
-- Odds of 200.00 / 1.02 on live matches; scores that do not match the minute.
-- Wallet shows a PENDING deposit but Transactions page is empty.
-- Deposit minimum 250 vs withdraw minimum 1,000; min stake 250 vs default stake 10.
-- Help, Contact and Responsible Gaming all link to /account.
-- Blank deposit and withdraw pages during load, no skeletons.
-- Withdraw offers Nigeria, deposit does not.
-- No licence number or regulator named; no KYC step seen.
-- Leftover template names in the code and "MLS" labels on a general sportsbook.
 
 ## 6. Decisions needed before UI design
 Brand name, logo, tagline, primary colour (keep red or change), country and currency, sports list,
