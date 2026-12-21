@@ -5,10 +5,31 @@ let ctx: AudioContext | null = null;
 export const isMuted = () => typeof localStorage !== "undefined" && localStorage.getItem("vx-mute") === "1";
 export const setMuted = (m: boolean) => localStorage.setItem("vx-mute", m ? "1" : "0");
 
+const AC = () => window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+
+/** Phones only let audio start from a tap. The first tap anywhere unlocks it, and later taps re-unlock it after the phone suspends it. */
+if (typeof window !== "undefined") {
+  const unlock = () => {
+    try {
+      // iOS: play through the media channel so the silent switch does not mute the effects
+      const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+      if (s) s.type = "playback";
+      ctx ??= new (AC())();
+      void ctx.resume().then(() => {
+        const src = ctx!.createBufferSource();
+        src.buffer = ctx!.createBuffer(1, 1, 22050);
+        src.connect(ctx!.destination);
+        src.start(0);
+      });
+    } catch { /* audio not available */ }
+  };
+  for (const e of ["pointerdown", "touchend", "click", "keydown"]) window.addEventListener(e, unlock, { passive: true });
+}
+
 function tone(freq: number, dur: number, type: OscillatorType = "sine", gain = 0.06, delay = 0) {
   if (isMuted() || typeof window === "undefined") return;
   try {
-    ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    ctx ??= new (AC())();
     if (ctx.state === "suspended") void ctx.resume();
     const t = ctx.currentTime + delay;
     const o = ctx.createOscillator();
