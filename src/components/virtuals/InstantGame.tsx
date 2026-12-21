@@ -182,7 +182,7 @@ export function InstantGame({ game, loggedIn, currency, spin, jackpot, rtp }: { 
           </div>
         )}
         {err && <div className="gl-toast" role="alert"><span>{err}</span></div>}
-        <p className="vg-note">Every play is drawn on the server with a secure random generator, and the house margin is built into the prices.</p>
+        <p className="vg-note"></p>
       </div>
     </div>
   );

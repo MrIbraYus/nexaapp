@@ -195,7 +195,7 @@ export function RoundGame({ game, loggedIn, currency }: { game: { slug: string; 
         {tab === "live" && (d.live ? <>{kickoff && <div className="vg-kick">KICK-OFF</div>}{table(d.live, p, false)}</> : <p className="vg-wait">The first round is being played next cycle.</p>)}
         {tab === "results" && (d.last ? <>{d.history && <div className="vg-hist"><small>Last winners</small><div>{d.history.map((x) => <Jacket key={x.round} n={x.win} size={26} />)}</div></div>}{table(d.last, 1, true)}</> : <p className="vg-wait">No finished rounds yet.</p>)}
 
-        <p className="vg-note">Prices include a 6% house margin. Results are decided by the server before betting closes and cannot be changed by any bet.</p>
+        <p className="vg-note"></p>
       </div>
 
       {tab === "next" && (
